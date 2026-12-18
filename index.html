@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Control de Reservas</title>
+<meta name="claude:search" content="Control de Reservas: aplicación para controlar alquileres, préstamos y compras de vestidos desde el celular o el computador. Permite filtrar reservas vencidas o por vencer, calcular días de retraso y multa, y abrir avisos por WhatsApp. Se parece a una hoja de control con tarjetas por cliente.">
+<style>
+:root{--bg:#f6f3f7;--card:#fff;--ink:#2b2233;--mut:#6f6578;--line:#e4dde8;--brand:#7b2d6e;--brand2:#a64a96;--ok:#2e7d4f;--warn:#c98a00;--bad:#c62f3b;--info:#2f6db5;--head:#efe6f1;--hover:#faf6fb;
+ --bad-bg:#fde4e6;--bad-ink:#c62f3b;--ok-bg:#e1f1e8;--ok-ink:#2e7d4f;--warn-bg:#fff0d1;--warn-ink:#8a5c00;--info-bg:#e3edf9;--info-ink:#2f6db5;--mut-bg:#eee;--mut-ink:#555;
+ color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17121b;--card:#211a27;--ink:#efe9f3;--mut:#a99db3;--line:#3a3044;--head:#2d2336;--hover:#2a2132;
+ --bad-bg:#4a1e25;--bad-ink:#ff9aa3;--ok-bg:#1c3a29;--ok-ink:#8fd9a9;--warn-bg:#4a3a12;--warn-ink:#f2c66b;--info-bg:#1d3350;--info-ink:#9cc3f5;--mut-bg:#34303a;--mut-ink:#c9c2d0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17121b;--card:#211a27;--ink:#efe9f3;--mut:#a99db3;--line:#3a3044;--head:#2d2336;--hover:#2a2132;
+ --bad-bg:#4a1e25;--bad-ink:#ff9aa3;--ok-bg:#1c3a29;--ok-ink:#8fd9a9;--warn-bg:#4a3a12;--warn-ink:#f2c66b;--info-bg:#1d3350;--info-ink:#9cc3f5;--mut-bg:#34303a;--mut-ink:#c9c2d0;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+header{background:linear-gradient(120deg,var(--brand),var(--brand2));color:#fff;padding:16px 24px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header h1{margin:0;font-size:20px}header p{margin:2px 0 0;font-size:12px;opacity:.9}
+main{padding:18px 24px;max-width:1700px;margin:auto}
+button,.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 12px;border-radius:8px;cursor:pointer}
+button:hover{border-color:var(--brand)}button.p{background:var(--brand);color:#fff;border-color:var(--brand)}button.wa,a.wa{background:#1fa855;color:#fff;border-color:#1fa855}a.btn{display:inline-block;text-decoration:none;text-align:center}
+header button{background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4)}header button.p{background:#fff;color:var(--brand)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;border-left:5px solid var(--brand)}
+.kpi b{display:block;font-size:26px}.kpi span{color:var(--mut);font-size:12px}.kpi.bad{border-left-color:var(--bad)}.kpi.warn{border-left-color:var(--warn)}.kpi.ok{border-left-color:var(--ok)}.kpi.info{border-left-color:var(--info)}
+.filters{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:12px}
+.filters label{display:flex;flex-direction:column;font-size:11px;color:var(--mut);gap:3px}
+input,select,textarea{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.tw{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:auto;max-height:68vh}
+table{border-collapse:collapse;width:100%;min-width:1500px}
+th{position:sticky;top:0;background:var(--head);text-align:left;padding:9px 10px;font-size:12px;border-bottom:2px solid var(--line);cursor:pointer;white-space:nowrap;z-index:1}
+td{padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}tr:hover td{background:var(--hover)}
+.num{text-align:right}.badge{padding:3px 9px;border-radius:99px;font-size:12px;font-weight:bold;display:inline-block}
+.Vencido{background:var(--bad-bg);color:var(--bad-ink)}.En_plazo{background:var(--ok-bg);color:var(--ok-ink)}.Devuelto_a_tiempo{background:var(--ok-bg);color:var(--ok-ink)}.Devuelto_con_retraso{background:var(--warn-bg);color:var(--warn-ink)}.Compra{background:var(--info-bg);color:var(--info-ink)}.Sin_fecha_límite{background:var(--mut-bg);color:var(--mut-ink)}
+.soon{background:var(--warn-bg);color:var(--warn-ink)}
+.act button{padding:3px 8px;margin-right:3px}
+.meta{display:flex;justify-content:space-between;margin:8px 2px;color:var(--mut);font-size:12px;flex-wrap:wrap;gap:6px}
+dialog{border:none;background:var(--card);color:var(--ink);border-radius:14px;padding:0;max-width:640px;width:94vw;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(30,10,40,.45)}.dh{padding:14px 18px;background:var(--head);font-weight:bold}.db{padding:16px 18px;display:grid;grid-template-columns:1fr 1fr;gap:10px}.db .full{grid-column:1/-1}
+.db label{display:flex;flex-direction:column;font-size:11px;color:var(--mut);gap:3px}.df{padding:12px 18px;display:flex;justify-content:flex-end;gap:8px;border-top:1px solid var(--line)}
+textarea{width:100%;min-height:130px}.hint{font-size:12px;color:var(--mut)}
+.q{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);gap:8px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#2b2233;color:#fff;padding:10px 16px;border-radius:10px;display:none;z-index:99}
+
+.ftoggle{display:none;width:100%;margin-bottom:10px;font-weight:bold;padding:10px}
+@media (max-width:820px){
+  body{font-size:15px}
+  input,select,textarea,button{font-size:16px}
+  header{padding:12px 14px;gap:10px}header h1{font-size:17px}header p{font-size:11px}
+  header>div:last-child{width:100%;display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important}
+  header button{padding:10px 8px;min-height:44px;display:flex;align-items:center;justify-content:center}header button.p{grid-column:1/-1}
+  main{padding:12px}
+  .kpis{grid-template-columns:1fr 1fr;gap:8px}.kpi{padding:10px 12px}.kpi b{font-size:21px}
+  .ftoggle{display:block}
+  .filters{display:none;grid-template-columns:1fr 1fr;gap:10px}.filters.open{display:grid}
+  .filters label{width:100%}.filters input,.filters select{width:100%!important;min-height:42px}
+  .filters label:first-child,.filters button{grid-column:1/-1}.filters button{min-height:44px}
+  .meta{flex-direction:column;gap:2px}
+  .tw{background:none;border:none;overflow:visible;max-height:none}
+  table,thead,tbody,tr,td{display:block;min-width:0!important;width:100%}
+  thead{display:none}
+  tr{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;padding:10px 12px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+  tr:hover td{background:none}
+  td{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;white-space:normal;border:none;padding:5px 0;text-align:right;border-bottom:1px dashed var(--line)}
+  td::before{content:attr(data-label);color:var(--mut);font-size:12px;text-align:left;flex:0 0 42%}
+  td:empty{display:none}
+  td.num{text-align:right}
+  td.nm{font-size:17px;font-weight:bold;border-bottom:2px solid var(--line);padding-bottom:8px;margin-bottom:4px;text-align:left}
+  td.nm::before{display:none}
+  td.act{border:none;padding-top:10px;justify-content:flex-end;gap:8px}td.act::before{display:none}
+  .act button{min-width:48px;min-height:44px;margin:0;font-size:18px}
+  dialog{width:100vw;max-width:100vw;max-height:94vh;margin:auto 0 0;border-radius:16px 16px 0 0;overflow:auto}
+  .db{grid-template-columns:1fr;padding:14px}.db .full{grid-column:auto}
+  .db input,.db select,.db textarea{width:100%;min-height:44px}
+  .df{position:sticky;bottom:0;background:var(--card);flex-wrap:wrap;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}.df button,.df .btn{flex:1 1 40%;min-height:46px;display:flex;align-items:center;justify-content:center}
+  .q{flex-wrap:wrap}.q button{min-height:44px}
+  .toast{width:90vw;text-align:center;bottom:12px}
+}
+@media (max-width:380px){.kpis{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>CONTROL DE RESERVAS</h1><p id="sub"></p><p id="auto" style="font-weight:bold"></p></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="p" onclick="openForm()">+ Nuevo registro</button>
+    <button onclick="openQueue()">📲 Notificar vencidos</button>
+    <button onclick="document.getElementById('file').click()">Importar Excel</button>
+    <button onclick="exportCSV()">Exportar CSV</button>
+    <button onclick="openCfg()">⚙ Configuración</button>
+    <input type="file" id="file" accept=".xlsx,.xls" hidden>
+  </div>
+</header>
+<main>
+  <div class="kpis" id="kpis"></div>
+  <button class="ftoggle" id="ftoggle" onclick="document.querySelector('.filters').classList.toggle('open')">🔍 Filtros y búsqueda</button>
+  <div class="filters">
+    <label>Buscar (nombre, teléfono, dirección)<input id="fq" style="width:240px" placeholder="Escribe para buscar…"></label>
+    <label>Tipo de solicitud<select id="ft"></select></label>
+    <label>Clase de vestido<select id="fc"></select></label>
+    <label>Estado<select id="fe"></select></label>
+    <label>Alquiler desde<input type="date" id="fad"></label>
+    <label>Alquiler hasta<input type="date" id="fah"></label>
+    <label>Límite desde<input type="date" id="fld"></label>
+    <label>Límite hasta<input type="date" id="flh"></label>
+    <label>Por vencer en (horas)<select id="fs"><option value="">— no aplicar —</option><option>6</option><option>12</option><option>24</option><option>48</option><option>72</option></select></label>
+    <button onclick="clearF()">Limpiar filtros</button>
+  </div>
+  <div class="meta"><span id="count"></span><span id="nota">Datos guardados en este navegador · estados recalculados cada minuto</span></div>
+  <div class="tw"><table><thead><tr id="thead"></tr></thead><tbody id="tbody"></tbody></table></div>
+</main>
+
+<dialog id="dForm"><div class="dh" id="fTitle">Registro</div><div class="db">
+  <label class="full">Nombre del cliente<input id="rNombre"></label>
+  <label class="full">Dirección de domicilio<input id="rDir"></label>
+  <label>Teléfono / WhatsApp<input id="rTel" type="tel" inputmode="tel" placeholder="300 555 0101"></label>
+  <label>Tipo de solicitud<select id="rTipo"></select></label>
+  <label>Clase de vestido<select id="rClase"></select></label>
+  <label>Fecha y hora de alquiler<input type="datetime-local" id="rAlq"></label>
+  <label class="full">Fecha y hora real de retorno (déjala vacía si aún no devuelve)
+    <span style="display:flex;gap:6px"><input type="datetime-local" id="rRet" style="flex:1"><button type="button" onclick="rRet.value=toLocalInput(new Date())">Ahora</button></span></label>
+  <div class="full hint" id="rCalc"></div>
+</div><div class="df"><button onclick="dForm.close()">Cancelar</button><button class="p" onclick="saveForm()">Guardar</button></div></dialog>
+
+<dialog id="dMsg"><div class="dh">Notificación por WhatsApp</div><div style="padding:16px 18px">
+  <p class="hint" id="mTo"></p><textarea id="mText" oninput="updWA()"></textarea>
+  <p class="hint">Se abrirá WhatsApp (en el celular, la app) con el mensaje listo; debes pulsar «Enviar» allí. El envío automático sin intervención solo funciona con el servicio local de notificaciones.</p>
+</div><div class="df"><button onclick="dMsg.close()">Cerrar</button><a class="btn wa" id="waGo" target="_blank" rel="noopener" onclick="logWA()">Abrir en WhatsApp</a></div></dialog>
+<dialog id="dAsk"><div class="dh">Confirmar</div><div style="padding:16px 18px" id="aTxt"></div><div class="df" id="aBtns"></div></dialog>
+
+<dialog id="dQueue"><div class="dh">Clientes vencidos por notificar</div><div style="padding:8px 18px" id="qBody"></div><div class="df"><button onclick="dQueue.close()">Cerrar</button></div></dialog>
+
+<dialog id="dCfg"><div class="dh">Configuración y criterios</div><div class="db">
+  <label>Multa por día de retraso (COP)<input type="number" id="cMulta" min="0"></label>
+  <label>Plazo máximo de devolución (días)<input type="number" id="cPlazo" min="1"></label>
+  <label class="full">Nombre del negocio (para el mensaje)<input id="cNeg"></label>
+  <label>Clases de vestido (una por línea)<textarea id="cClases" style="min-height:110px"></textarea></label>
+  <label>Tipos de solicitud (uno por línea)<textarea id="cTipos" style="min-height:110px"></textarea></label>
+  <label class="full">Plantilla del mensaje<textarea id="cPlan"></textarea></label>
+  <div class="full hint">Variables: {nombre} {negocio} {tipo} {clase} {fecha_alquiler} {fecha_limite} {dias} {multa} {tarifa}. El tipo llamado «Compra» no genera fecha límite ni multa. Reglas: fecha límite = alquiler + plazo; las Compras no generan multa; las fracciones de día se redondean hacia arriba.</div>
+</div><div class="df"><button onclick="dCfg.close()">Cancelar</button><button class="p" onclick="saveCfg()">Guardar</button></div></dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+const COLS=[["nombre","Nombre del cliente"],["dir","Dirección de domicilio"],["tel","Teléfono / WhatsApp"],["tipo","Tipo de solicitud"],["clase","Clase de vestido"],["alq","Fecha y hora de alquiler"],["lim","Fecha y hora límite de retorno"],["ret","Fecha y hora real de retorno"],["prev","Días de alquiler previstos"],["dias","Días de retraso"],["estado","Estado"],["multa","Multa (COP)"]];
+const ESTADOS=["En plazo","Vencido","Devuelto a tiempo","Devuelto con retraso","Compra","Sin fecha límite"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const fmt=d=>d?`${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`:"";
+const toLocalInput=d=>d?`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`:"";
+const cop=n=>"$ "+Math.round(n).toLocaleString("es-CO");
+const D=s=>s?new Date(s):null;
+const DEF={multa:10000,plazo:3,clases:["Conjunto para grado","Vestido para ceremonia","Vestidos de matrimonio","Vestidos de gala"],tipos:["Compra","Alquiler","Préstamo"],negocio:"Tienda de vestidos",plantilla:"Hola {nombre}, le saludamos de {negocio}. Su {tipo} ({clase}) se realizó el {fecha_alquiler} y el plazo de entrega venció el {fecha_limite}. A la fecha lleva {dias} día(s) de retraso y la multa acumulada es de {multa} (tarifa de {tarifa} por día). Por favor realice la devolución lo antes posible. ¡Gracias!"};
+let S={rows:[],log:[],cfg:{...DEF}}, sortKey=null, sortDir=1, editId=null, msgCtx=null, DB=null;
+const LS="reservas_web_v1";
+const setBanner=t=>{$("auto").textContent=t};
+function localSave(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast("No se pudo guardar en este navegador")}}
+function localLoad(){try{const s=JSON.parse(localStorage.getItem(LS));if(s&&s.rows)S={rows:s.rows,log:s.log||[],cfg:{...DEF,...s.cfg}}}catch(e){}}
+async function dbWrite(fn){try{await fn()}catch(e){toast(e&&e.code==="invalid_argument"?"No tienes permiso para modificar los datos (se requiere rol Colaborador o superior)":"No se pudo guardar: "+((e&&e.message)||e))}}
+function putRow(r){const i=S.rows.findIndex(x=>x.id===r.id);if(i>=0)S.rows[i]=r;else S.rows.push(r);if(DB)return dbWrite(()=>DB.doc("reservas/"+r.id).set(r));localSave()}
+function delRow(id){S.rows=S.rows.filter(r=>r.id!==id);if(DB)return dbWrite(()=>DB.doc("reservas/"+id).delete());localSave()}
+function putCfg(){if(DB)return dbWrite(()=>DB.doc("config/app").set(S.cfg));localSave()}
+function addLog(e){S.log.push(e);if(DB)return dbWrite(()=>DB.collection("avisos").add(e));localSave()}
+async function initData(){
+  let db=null;try{db=window.claude?await claude.use("db"):null}catch(e){}
+  if(!db){localLoad();fillSelects();render();setBanner("💾 Modo local: los datos se guardan solo en este dispositivo");return}
+  DB=db;$("nota").textContent="Datos compartidos entre tus dispositivos · estados recalculados cada minuto";setBanner("☁ Conectando con los datos compartidos…");
+  const timer=setTimeout(()=>setBanner("⚠ Aún sin conexión con los datos compartidos; lo mostrado puede estar desactualizado"),10000);
+  const ok=()=>{clearTimeout(timer);setBanner("☁ Datos compartidos: se sincronizan entre tus dispositivos")};
+  const bad=()=>{clearTimeout(timer);setBanner("⚠ Sin conexión con los datos compartidos")};
+  DB.collection("reservas").onSnapshot(s=>{S.rows=s.docs.map(d=>d.data());if(!s.metadata.fromCache)ok();render()},bad);
+  DB.doc("config/app").onSnapshot(s=>{if(s.exists)S.cfg={...DEF,...s.data()};fillSelects();render()},bad);
+  DB.collection("avisos").onSnapshot(s=>{S.log=s.docs.map(d=>d.data());render()},bad);
+}
+function ask(msg,opts){return new Promise(res=>{$("aTxt").textContent=msg;const b=$("aBtns");b.innerHTML="";
+  const done=v=>{dAsk.close();res(v)};
+  const c=document.createElement("button");c.textContent="Cancelar";c.onclick=()=>done(-1);b.appendChild(c);
+  opts.forEach((o,i)=>{const x=document.createElement("button");x.textContent=o;x.className="p";x.onclick=()=>done(i);b.appendChild(x)});
+  dAsk.onclose=()=>res(-1);dAsk.showModal()})}
+function calc(r){
+  const alq=D(r.alq),ret=D(r.ret),now=new Date(),c={...r,alqD:alq,retD:ret};
+  const compra=r.tipo==="Compra";
+  c.limD=(alq&&r.tipo&&!compra)?new Date(alq.getTime()+S.cfg.plazo*864e5):null;
+  c.prev=(alq&&c.limD)?Math.max(0,Math.ceil((c.limD-alq)/864e5)):"";
+  c.dias=(c.limD&&!compra)?Math.max(0,Math.ceil(((ret||now)-c.limD)/864e5)):"";
+  if(!r.nombre)c.estado="";else if(compra)c.estado="Compra";else if(!c.limD)c.estado="Sin fecha límite";
+  else if(ret)c.estado=c.dias>0?"Devuelto con retraso":"Devuelto a tiempo";
+  else c.estado=now>c.limD?"Vencido":"En plazo";
+  c.multa=c.dias===""?"":c.dias*S.cfg.multa;
+  return c;
+}
+function filtered(){
+  const q=$("fq").value.toLowerCase().trim(),t=$("ft").value,cl=$("fc").value,e=$("fe").value,hs=+$("fs").value;
+  const d=id=>$(id).value?new Date($(id).value+"T00:00"):null,ad=d("fad"),ah=d("fah"),ld=d("fld"),lh=d("flh");
+  const end=x=>x&&new Date(x.getTime()+864e5);
+  let out=S.rows.map(calc).filter(c=>{
+    if(q&&!(`${c.nombre} ${c.tel} ${c.dir}`.toLowerCase().includes(q)))return false;
+    if(t&&c.tipo!==t)return false;if(cl&&c.clase!==cl)return false;if(e&&c.estado!==e)return false;
+    if(ad&&!(c.alqD&&c.alqD>=ad))return false;if(ah&&!(c.alqD&&c.alqD<end(ah)))return false;
+    if(ld&&!(c.limD&&c.limD>=ld))return false;if(lh&&!(c.limD&&c.limD<end(lh)))return false;
+    if(hs){if(c.estado!=="En plazo")return false;const h=(c.limD-new Date())/36e5;if(h>hs)return false}
+    return true});
+  if(sortKey){out.sort((a,b)=>{let x=a[sortKey==="alq"?"alqD":sortKey==="lim"?"limD":sortKey==="ret"?"retD":sortKey],y=b[sortKey==="alq"?"alqD":sortKey==="lim"?"limD":sortKey==="ret"?"retD":sortKey];
+    if(x instanceof Date||y instanceof Date){x=x?+x:-1;y=y?+y:-1}
+    return (x>y?1:x<y?-1:0)*sortDir})}
+  return out;
+}
+function render(){
+  const all=S.rows.map(calc),cnt=e=>all.filter(c=>c.estado===e).length;
+  const soon=all.filter(c=>c.estado==="En plazo"&&(c.limD-new Date())/36e5<=24).length;
+  const deuda=all.filter(c=>c.estado==="Vencido").reduce((s,c)=>s+(+c.multa||0),0);
+  $("kpis").innerHTML=[
+   ["bad","Vencidos (incumplidos)",cnt("Vencido"),"Vencido"],["warn","Por vencer en 24 h",soon,"soon"],["ok","En plazo",cnt("En plazo"),"En plazo"],
+   ["info","Multa acumulada vencidos",cop(deuda),"Vencido"],["","Devueltos con retraso",cnt("Devuelto con retraso"),"Devuelto con retraso"],["","Total registros",all.filter(c=>c.nombre).length,""]
+  ].map(k=>`<div class="kpi ${k[0]}" onclick="quick('${k[3]}')"><b>${k[2]}</b><span>${k[1]}</span></div>`).join("");
+  $("thead").innerHTML=COLS.map(c=>`<th onclick="sortBy('${c[0]}')">${c[1]}${sortKey===c[0]?(sortDir>0?" ▲":" ▼"):""}</th>`).join("")+"<th>Acciones</th>";
+  const rows=filtered();
+  $("count").textContent=`${rows.length} de ${S.rows.length} registros`;
+  $("tbody").innerHTML=rows.map(c=>{
+    const n=S.log.filter(l=>l.rowId===c.id&&l.estado!=="error").length;
+    const v=[esc(c.nombre),esc(c.dir),esc(c.tel),esc(c.tipo),esc(c.clase),fmt(c.alqD),fmt(c.limD),fmt(c.retD),c.prev,c.dias,`<span class="badge ${esc(c.estado.replace(/ /g,"_"))}">${esc(c.estado)}</span>`,c.multa===""?"":cop(c.multa)];
+    const tds=COLS.map((k,i)=>`<td data-label="${esc(k[1])}" class="${i===0?"nm ":""}${[8,9,11].includes(i)?"num":""}">${v[i]}</td>`).join("");
+    return `<tr>${tds}<td class="act"><button title="Editar" onclick="openForm('${c.id}')">✎</button>${c.estado==="Vencido"?`<button class="wa" title="Notificar por WhatsApp" onclick="openMsg('${c.id}')">📲${n?` ${n}`:""}</button>`:""}<button title="Eliminar" onclick="del('${c.id}')">🗑</button></td></tr>`}).join("")
+    ||`<tr><td colspan="13" style="text-align:center;padding:30px;color:#777">Sin resultados con los filtros actuales</td></tr>`;
+  $("sub").textContent=`Multa: ${cop(S.cfg.multa)} por día de retraso · Plazo máximo: ${S.cfg.plazo} días · Actualizado ${fmt(new Date())}`;
+}
+function sortBy(k){if(sortKey===k)sortDir*=-1;else{sortKey=k;sortDir=1}render()}
+function quick(v){clearF(true);if(v==="soon")$("fs").value="24";else if(v)$("fe").value=v;render()}
+function clearF(keep){["fq","ft","fc","fe","fad","fah","fld","flh","fs"].forEach(i=>$(i).value="");if(!keep)render()}
+function fillSelects(){
+  const opt=(a,ph)=>`<option value="">${ph}</option>`+a.map(x=>`<option>${esc(x)}</option>`).join("");
+  const keep=["ft","fc","fe"].map(i=>$(i).value);
+  $("ft").innerHTML=opt(S.cfg.tipos,"Todos");$("fc").innerHTML=opt(S.cfg.clases,"Todas");$("fe").innerHTML=opt(ESTADOS,"Todos");
+  ["ft","fc","fe"].forEach((i,k)=>$(i).value=keep[k]);
+  $("rTipo").innerHTML=S.cfg.tipos.map(x=>`<option>${esc(x)}</option>`).join("");$("rClase").innerHTML=S.cfg.clases.map(x=>`<option>${esc(x)}</option>`).join("");
+}
+function openForm(id){
+  editId=id||null;const r=id?S.rows.find(x=>x.id===id):{nombre:"",dir:"",tel:"",tipo:"Alquiler",clase:S.cfg.clases[0],alq:toLocalInput(new Date()),ret:""};
+  $("fTitle").textContent=id?"Editar registro":"Nuevo registro";
+  for(const[k,v]of[["rTipo",r.tipo],["rClase",r.clase]])if(v&&![...$(k).options].some(o=>o.value===v))$(k).add(new Option(v,v));
+  $("rNombre").value=r.nombre;$("rDir").value=r.dir;$("rTel").value=r.tel;$("rTipo").value=r.tipo;$("rClase").value=r.clase;$("rAlq").value=r.alq;$("rRet").value=r.ret||"";
+  const c=calc(r);$("rCalc").textContent=id?`Fecha límite: ${fmt(c.limD)||"—"} · Días de retraso: ${c.dias} · Estado: ${c.estado} · Multa: ${c.multa===""?"—":cop(c.multa)}`:"La fecha límite, el estado y la multa se calculan automáticamente al guardar.";
+  dForm.showModal();
+}
+function saveForm(){
+  const r={id:editId||"r"+Date.now(),nombre:$("rNombre").value.trim(),dir:$("rDir").value.trim(),tel:$("rTel").value.trim(),tipo:$("rTipo").value,clase:$("rClase").value,alq:$("rAlq").value,ret:$("rRet").value};
+  if(!r.nombre){toast("El nombre del cliente es obligatorio");return}
+  putRow(r);dForm.close();render();toast("Registro guardado");
+}
+function del(id){ask("¿Eliminar este registro? Esta acción no se puede deshacer.",["Eliminar"]).then(c=>{if(c===0){delRow(id);render();toast("Registro eliminado")}})}
+
+function waNumber(t){let d=String(t||"").replace(/\D/g,"");if(d.length===10)d="57"+d;return d}
+function buildMsg(c){
+  const rep={nombre:c.nombre,negocio:S.cfg.negocio,tipo:c.tipo.toLowerCase(),clase:c.clase.toLowerCase(),fecha_alquiler:fmt(c.alqD),fecha_limite:fmt(c.limD),dias:c.dias,multa:cop(c.multa)+" COP",tarifa:cop(S.cfg.multa)};
+  return S.cfg.plantilla.replace(/\{(\w+)\}/g,(m,k)=>k in rep?rep[k]:m);
+}
+function openMsg(id){
+  const c=calc(S.rows.find(r=>r.id===id));msgCtx=c;
+  $("mTo").textContent=`Para: ${c.nombre} · +${waNumber(c.tel)}`;$("mText").value=buildMsg(c);updWA();dMsg.showModal();
+}
+function updWA(){$("waGo").href=`https://wa.me/${waNumber(msgCtx.tel)}?text=${encodeURIComponent($("mText").value)}`}
+function logWA(){const c=msgCtx;addLog({rowId:c.id,fecha:new Date().toISOString(),tel:waNumber(c.tel),dias:c.dias,multa:c.multa,modo:"manual",estado:"ok"});setTimeout(()=>{dMsg.close();render();if(dQueue.open)openQueue()},400)}
+
+function openQueue(){
+  const v=S.rows.map(calc).filter(c=>c.estado==="Vencido");
+  const today=new Date().toDateString();
+  $("qBody").innerHTML=v.length?v.map(c=>{const hoy=S.log.some(l=>l.rowId===c.id&&l.estado!=="error"&&new Date(l.fecha).toDateString()===today);
+    return `<div class="q"><div><b>${esc(c.nombre)}</b><br><span class="hint">${esc(c.tel)} · ${c.dias} día(s) · ${cop(c.multa)} ${hoy?"· ✅ notificado hoy":""}</span></div><button class="wa" onclick="openMsg('${c.id}')">Preparar mensaje</button></div>`}).join("")
+   :`<p class="hint">No hay clientes vencidos en este momento.</p>`;
+  if(!dQueue.open)dQueue.showModal();
+}
+function openCfg(){$("cMulta").value=S.cfg.multa;$("cPlazo").value=S.cfg.plazo;$("cNeg").value=S.cfg.negocio;$("cClases").value=S.cfg.clases.join("\n");$("cTipos").value=S.cfg.tipos.join("\n");$("cPlan").value=S.cfg.plantilla;dCfg.showModal()}
+function saveCfg(){
+  const cl=$("cClases").value.split("\n").map(s=>s.trim()).filter(Boolean),tp=$("cTipos").value.split("\n").map(s=>s.trim()).filter(Boolean);
+  if(!cl.length||!tp.length){toast("Debe haber al menos una clase de vestido y un tipo de solicitud");return}
+  S.cfg={...S.cfg,multa:+$("cMulta").value||0,plazo:Math.max(1,+$("cPlazo").value||3),negocio:$("cNeg").value.trim(),clases:cl,tipos:tp,plantilla:$("cPlan").value};
+  putCfg();dCfg.close();fillSelects();render();toast("Configuración guardada");
+}
+async function exportCSV(){
+  const rows=filtered(),q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+  const lines=[COLS.map(c=>q(c[1])).join(",")].concat(rows.map(c=>[c.nombre,c.dir,c.tel,c.tipo,c.clase,fmt(c.alqD),fmt(c.limD),fmt(c.retD),c.prev,c.dias,c.estado,c.multa].map(q).join(",")));
+  let dl=null;try{dl=window.claude?await claude.use("downloads"):null}catch(e){}
+  if(!dl){toast("La descarga no está disponible en este dispositivo");return}
+  try{await dl.save({filename:"control_de_reservas.csv",data:"\ufeff"+lines.join("\r\n")});toast("Archivo listo")}catch(e){toast("No se guardó el archivo")}
+}
+$("file").addEventListener("change",async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    if(!window.XLSX)await new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+    const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});const ws=wb.Sheets["Registro de vestidos"]||wb.Sheets[wb.SheetNames[0]];
+    const a=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:""});const h=a.findIndex(r=>r[0]==="Nombre del cliente");
+    const dt=v=>{if(v===""||v==null)return"";if(typeof v==="number"){const d=new Date(Math.round((v-25569)*1440)*60000);return `${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())}T${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`}return""};
+    const stamp=Date.now().toString(36);
+    const rows=a.slice(h+1).filter(r=>r[0]).map((r,i)=>({id:"i"+stamp+"_"+String(i).padStart(4,"0"),nombre:String(r[0]),dir:String(r[1]),tel:String(r[2]),tipo:String(r[3]),clase:String(r[4]),alq:dt(r[5]),ret:dt(r[7])}));
+    if(!rows.length)throw new Error("sin filas");
+    const c=await ask(`El archivo trae ${rows.length} registros y hay ${S.rows.length} en la aplicación. ¿Qué deseas hacer?`,["Agregar a los existentes","Reemplazar todos"]);
+    if(c===-1)return;
+    toast("Importando… no cierres la página");
+    if(c===1){for(const r of [...S.rows])await delRow(r.id)}
+    for(const r of rows)await putRow(r);
+    const nuevas=[...new Set(rows.map(r=>r.clase).filter(Boolean))].filter(x=>!S.cfg.clases.includes(x));
+    if(nuevas.length){S.cfg={...S.cfg,clases:[...S.cfg.clases,...nuevas]};await putCfg();fillSelects()}
+    render();toast(`${rows.length} registros importados`);
+  }catch(err){toast("No se pudo importar (se requiere internet para leer .xlsx): "+err.message)}
+  e.target.value="";
+});
+
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(t._t);t._t=setTimeout(()=>t.style.display="none",3500)}
+["fq","ft","fc","fe","fad","fah","fld","flh","fs"].forEach(i=>$(i).addEventListener("input",render));
+
+fillSelects();render();initData();setInterval(render,60000);
+</script>
+</body>
+</html>

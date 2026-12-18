@@ -1,0 +1,9 @@
+# Nunca subir credenciales ni datos reales de clientes
+local/config.json
+local/datos.json
+local/*.log
+*.log
+node_modules/
+.env
+*.xlsx
+!ejemplo/registro_ejemplo.xlsx

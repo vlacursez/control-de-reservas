@@ -1,0 +1,10 @@
+{
+  "proveedor": "simulacion",
+  "intervaloSegundos": 60,
+  "repetir": "una_vez",
+  "indicativoPais": "57",
+  "accesoRed": true,
+  "clave": "",
+  "meta": { "token": "", "phoneNumberId": "", "plantilla": "aviso_vencimiento_alquiler", "idioma": "es" },
+  "twilio": { "accountSid": "", "authToken": "", "desde": "whatsapp:+14155238886", "contentSid": "" }
+}
